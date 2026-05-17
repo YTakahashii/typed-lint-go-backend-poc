@@ -1,0 +1,7 @@
+{
+  "extends": "../../../examples/contract-value/tsconfig.json",
+  "include": [
+    "../../../examples/contract-value/src/contract-source.ts",
+    "../../../examples/contract-value/src/contract-origin-discarded.ts"
+  ]
+}

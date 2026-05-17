@@ -1,0 +1,3 @@
+[submodule "tools/rslint"]
+	path = tools/rslint
+	url = https://github.com/web-infra-dev/rslint.git

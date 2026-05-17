@@ -1,0 +1,16 @@
+{
+  "name": "typed-lint-go-backend-poc",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "rslint:poc:patches": "bash ./pocs/rslint/scripts/apply-patches.sh",
+    "rslint:poc:build": "pnpm run rslint:poc:patches && cd tools/rslint && go build -o rslint ./cmd/rslint",
+    "rslint:poc:lint": "node ./pocs/rslint/scripts/run-rslint.mjs",
+    "rslint:poc:check": "pnpm run rslint:poc:build && node ./pocs/rslint/scripts/check-fixtures.mjs",
+    "oxlint:poc:check": "echo \"Oxlint PoC is not implemented yet\""
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "language": "javascript",
+    "files": [],
+    "ignores": ["node_modules/**", "dist/**"],
+    "languageOptions": {
+      "parserOptions": {
+        "projectService": false,
+        "project": ["./tsconfig.contract.origin.missing.json"]
+      }
+    },
+    "rules": {
+      "strict": "off",
+      "no-discarded-contract-value": [
+        "error",
+        {
+          "contractTypes": [
+            {
+              "from": "file",
+              "path": "../../../examples/contract-value/src/contract-source.ts",
+              "name": "UsecaseResult"
+            }
+          ]
+        }
+      ]
+    },
+    "plugins": []
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "language": "javascript",
+    "files": [],
+    "ignores": ["node_modules/**", "dist/**"],
+    "languageOptions": {
+      "parserOptions": {
+        "projectService": false,
+        "project": ["./tsconfig.contract.package.fixed.json"]
+      }
+    },
+    "rules": {
+      "strict": "off",
+      "no-discarded-contract-value": [
+        "error",
+        {
+          "contractTypes": [
+            {
+              "from": "package",
+              "package": "@acme/contracts",
+              "name": "UsecaseResult"
+            }
+          ]
+        }
+      ]
+    },
+    "plugins": []
+  }
+]

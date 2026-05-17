@@ -1,0 +1,675 @@
+diff --git a/internal/config/config.go b/internal/config/config.go
+index 8f6ee281..2bb5df6f 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -168,6 +168,7 @@ import (
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_control_regex"
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_debugger"
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_delete_var"
++	"github.com/web-infra-dev/rslint/internal/rules/no_discarded_contract_value"
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_dupe_args"
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_dupe_class_members"
+ 	"github.com/web-infra-dev/rslint/internal/rules/no_dupe_else_if"
+@@ -694,6 +695,7 @@ func registerAllCoreEslintRules() {
+ 	GlobalRuleRegistry.Register("no-control-regex", no_control_regex.NoControlRegexRule)
+ 	GlobalRuleRegistry.Register("no-debugger", no_debugger.NoDebuggerRule)
+ 	GlobalRuleRegistry.Register("no-delete-var", no_delete_var.NoDeleteVarRule)
++	GlobalRuleRegistry.Register("no-discarded-contract-value", no_discarded_contract_value.NoDiscardedContractValueRule)
+ 	GlobalRuleRegistry.Register("no-dupe-args", no_dupe_args.NoDupeArgsRule)
+ 	GlobalRuleRegistry.Register("no-dupe-class-members", no_dupe_class_members.NoDupeClassMembersRule)
+ 	GlobalRuleRegistry.Register("no-dupe-keys", no_dupe_keys.NoDupeKeysRule)
+diff --git a/internal/plugins/typescript/rules/fixtures/contract-origin.ts b/internal/plugins/typescript/rules/fixtures/contract-origin.ts
+new file mode 100644
+index 00000000..e9a69140
+--- /dev/null
++++ b/internal/plugins/typescript/rules/fixtures/contract-origin.ts
+@@ -0,0 +1,3 @@
++export type UsecaseResult<T, E> =
++  | { type: "ok"; value: T }
++  | { type: "error"; error: E };
+diff --git a/internal/plugins/typescript/rules/fixtures/contract-other-origin.ts b/internal/plugins/typescript/rules/fixtures/contract-other-origin.ts
+new file mode 100644
+index 00000000..e9a69140
+--- /dev/null
++++ b/internal/plugins/typescript/rules/fixtures/contract-other-origin.ts
+@@ -0,0 +1,3 @@
++export type UsecaseResult<T, E> =
++  | { type: "ok"; value: T }
++  | { type: "error"; error: E };
+diff --git a/internal/plugins/typescript/rules/fixtures/node_modules/@acme/contracts/index.d.ts b/internal/plugins/typescript/rules/fixtures/node_modules/@acme/contracts/index.d.ts
+new file mode 100644
+index 00000000..e9a69140
+--- /dev/null
++++ b/internal/plugins/typescript/rules/fixtures/node_modules/@acme/contracts/index.d.ts
+@@ -0,0 +1,3 @@
++export type UsecaseResult<T, E> =
++  | { type: "ok"; value: T }
++  | { type: "error"; error: E };
+diff --git a/internal/plugins/typescript/rules/fixtures/node_modules/@other/contracts/index.d.ts b/internal/plugins/typescript/rules/fixtures/node_modules/@other/contracts/index.d.ts
+new file mode 100644
+index 00000000..e9a69140
+--- /dev/null
++++ b/internal/plugins/typescript/rules/fixtures/node_modules/@other/contracts/index.d.ts
+@@ -0,0 +1,3 @@
++export type UsecaseResult<T, E> =
++  | { type: "ok"; value: T }
++  | { type: "error"; error: E };
+diff --git a/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go b/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go
+new file mode 100644
+index 00000000..ec6e7f15
+--- /dev/null
++++ b/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go
+@@ -0,0 +1,366 @@
++package no_discarded_contract_value
++
++import (
++	"encoding/json"
++	"strings"
++
++	"github.com/microsoft/typescript-go/shim/ast"
++	"github.com/microsoft/typescript-go/shim/checker"
++	"github.com/microsoft/typescript-go/shim/compiler"
++	"github.com/microsoft/typescript-go/shim/tspath"
++	"github.com/web-infra-dev/rslint/internal/rule"
++	"github.com/web-infra-dev/rslint/internal/utils"
++)
++
++type NoDiscardedContractValueOptions struct {
++	ContractTypeNames []string                     `json:"contractTypeNames"`
++	ContractTypes     []utils.TypeOrValueSpecifier `json:"contractTypes"`
++}
++
++type contractTypeMatcher struct {
++	ContractTypeNames map[string]struct{}
++	ContractTypes     []utils.TypeOrValueSpecifier
++}
++
++var defaultContractTypeNames = []string{
++	"ContractValue",
++	"Observable",
++	"Result",
++	"ResultAsync",
++	"ResultLike",
++	"UsecaseResult",
++}
++
++func buildDiscardedContractValueMessage() rule.RuleMessage {
++	return rule.RuleMessage{
++		Id:          "discardedContractValue",
++		Description: "returned contract value must be handled",
++	}
++}
++
++func normalizeContractTypeNames(names []string) map[string]struct{} {
++	normalized := make(map[string]struct{}, len(names))
++	for _, name := range names {
++		trimmed := strings.TrimSpace(name)
++		if trimmed == "" {
++			continue
++		}
++		normalized[trimmed] = struct{}{}
++	}
++	return normalized
++}
++
++func coerceStringList(value any) ([]string, bool) {
++	switch v := value.(type) {
++	case []string:
++		return v, true
++	case []interface{}:
++		names := make([]string, 0, len(v))
++		for _, item := range v {
++			name, ok := item.(string)
++			if !ok {
++				continue
++			}
++			names = append(names, name)
++		}
++		return names, true
++	case string:
++		return []string{v}, true
++	default:
++		return nil, false
++	}
++}
++
++func configuredContractTypeNames(options any) ([]string, bool) {
++	switch opts := options.(type) {
++	case NoDiscardedContractValueOptions:
++		if opts.ContractTypeNames == nil {
++			return nil, false
++		}
++		return opts.ContractTypeNames, true
++	case *NoDiscardedContractValueOptions:
++		if opts == nil || opts.ContractTypeNames == nil {
++			return nil, false
++		}
++		return opts.ContractTypeNames, true
++	case map[string]interface{}:
++		names, ok := opts["contractTypeNames"]
++		if !ok {
++			return nil, false
++		}
++		return coerceStringList(names)
++	case []interface{}:
++		if len(opts) == 0 {
++			return nil, false
++		}
++		return configuredContractTypeNames(opts[0])
++	default:
++		return nil, false
++	}
++}
++
++func configuredContractTypes(options any) ([]utils.TypeOrValueSpecifier, bool) {
++	switch opts := options.(type) {
++	case NoDiscardedContractValueOptions:
++		if opts.ContractTypes == nil {
++			return nil, false
++		}
++		return opts.ContractTypes, true
++	case *NoDiscardedContractValueOptions:
++		if opts == nil || opts.ContractTypes == nil {
++			return nil, false
++		}
++		return opts.ContractTypes, true
++	case map[string]interface{}:
++		value, ok := opts["contractTypes"]
++		if !ok {
++			return nil, false
++		}
++
++		data, err := json.Marshal(value)
++		if err != nil {
++			return nil, false
++		}
++
++		var contractTypes []utils.TypeOrValueSpecifier
++		if err := json.Unmarshal(data, &contractTypes); err != nil {
++			return nil, false
++		}
++		return contractTypes, true
++	case []interface{}:
++		if len(opts) == 0 {
++			return nil, false
++		}
++		return configuredContractTypes(opts[0])
++	default:
++		return nil, false
++	}
++}
++
++func parseOptions(options any) contractTypeMatcher {
++	names := defaultContractTypeNames
++	if configuredNames, ok := configuredContractTypeNames(options); ok {
++		names = configuredNames
++	}
++
++	var contractTypes []utils.TypeOrValueSpecifier
++	if configuredTypes, ok := configuredContractTypes(options); ok {
++		contractTypes = configuredTypes
++	}
++
++	return contractTypeMatcher{
++		ContractTypeNames: normalizeContractTypeNames(names),
++		ContractTypes:     contractTypes,
++	}
++}
++
++func getContractCandidateExpression(node *ast.Node) (*ast.Node, bool) {
++	expression := ast.SkipParentheses(node)
++	if expression == nil {
++		return nil, false
++	}
++
++	if ast.IsVoidExpression(expression) {
++		expression = ast.SkipParentheses(expression.AsVoidExpression().Expression)
++	}
++
++	return expression, ast.IsAwaitExpression(expression) || ast.IsCallExpression(expression)
++}
++
++func getEffectiveContractType(typeChecker *checker.Checker, expression *ast.Node) *checker.Type {
++	if typeChecker == nil || expression == nil {
++		return nil
++	}
++
++	expressionType := typeChecker.GetTypeAtLocation(expression)
++	if expressionType == nil {
++		return nil
++	}
++
++	if ast.IsAwaitExpression(expression) {
++		awaitedType := checker.Checker_getAwaitedType(typeChecker, expressionType)
++		if awaitedType != nil {
++			return awaitedType
++		}
++	}
++
++	return expressionType
++}
++
++func typeSymbolName(t *checker.Type) string {
++	if t == nil {
++		return ""
++	}
++
++	if alias := checker.Type_alias(t); alias != nil && alias.Symbol() != nil {
++		return alias.Symbol().Name
++	}
++
++	if symbol := checker.Type_symbol(t); symbol != nil {
++		return symbol.Name
++	}
++
++	return ""
++}
++
++func isKnownContractTypeName(name string, contractTypeNames map[string]struct{}) bool {
++	if _, ok := contractTypeNames[name]; ok {
++		return true
++	}
++
++	for knownName := range contractTypeNames {
++		if strings.HasSuffix(name, "."+knownName) {
++			return true
++		}
++	}
++
++	return false
++}
++
++func contractTypeNameMatches(names []string, name string) bool {
++	for _, candidate := range names {
++		if candidate == name {
++			return true
++		}
++	}
++	return false
++}
++
++func typeSymbolDeclarations(t *checker.Type) []*ast.Node {
++	if t == nil {
++		return nil
++	}
++
++	if alias := checker.Type_alias(t); alias != nil && alias.Symbol() != nil {
++		return alias.Symbol().Declarations
++	}
++
++	if symbol := checker.Type_symbol(t); symbol != nil {
++		return symbol.Declarations
++	}
++
++	return nil
++}
++
++func typeDeclarationFiles(t *checker.Type) []*ast.SourceFile {
++	declarations := typeSymbolDeclarations(t)
++	files := make([]*ast.SourceFile, 0, len(declarations))
++	for _, declaration := range declarations {
++		if declaration == nil {
++			continue
++		}
++		files = append(files, ast.GetSourceFileOfNode(declaration))
++	}
++	return files
++}
++
++func typeDeclaredInFile(program *compiler.Program, t *checker.Type, relativePath string) bool {
++	if program == nil {
++		return false
++	}
++
++	cwd := program.Host().GetCurrentDirectory()
++	if relativePath == "" {
++		return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++			return file != nil && strings.HasPrefix(file.FileName(), cwd)
++		})
++	}
++
++	absolutePath := tspath.GetNormalizedAbsolutePath(relativePath, cwd)
++	return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++		return file != nil && file.FileName() == absolutePath
++	})
++}
++
++func typeDeclaredInPackage(t *checker.Type, packageName string) bool {
++	nodeModulesPath := "node_modules/" + packageName + "/"
++	nodeModulesWindowsPath := "node_modules\\" + packageName + "\\"
++	typesPath := "node_modules/@types/" + strings.TrimPrefix(packageName, "@types/") + "/"
++
++	return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++		if file == nil {
++			return false
++		}
++		fileName := file.FileName()
++		return strings.Contains(fileName, nodeModulesPath) ||
++			strings.Contains(fileName, nodeModulesWindowsPath) ||
++			strings.Contains(fileName, typesPath)
++	})
++}
++
++func typeMatchesContractSpecifier(program *compiler.Program, t *checker.Type, specifier utils.TypeOrValueSpecifier) bool {
++	if !contractTypeNameMatches(specifier.Name, typeSymbolName(t)) {
++		return false
++	}
++
++	switch specifier.From {
++	case utils.TypeOrValueSpecifierFromString:
++		return true
++	case utils.TypeOrValueSpecifierFromFile:
++		return typeDeclaredInFile(program, t, specifier.Path)
++	case utils.TypeOrValueSpecifierFromPackage:
++		return typeDeclaredInPackage(t, specifier.Package)
++	default:
++		return program != nil && utils.TypeMatchesSomeSpecifier(t, []utils.TypeOrValueSpecifier{specifier}, nil, program)
++	}
++}
++
++func typeMatchesContractSpecifiers(program *compiler.Program, t *checker.Type, specifiers []utils.TypeOrValueSpecifier) bool {
++	return utils.Some(specifiers, func(specifier utils.TypeOrValueSpecifier) bool {
++		return typeMatchesContractSpecifier(program, t, specifier)
++	})
++}
++
++func matchesContractType(program *compiler.Program, t *checker.Type, matcher contractTypeMatcher) bool {
++	if len(matcher.ContractTypes) > 0 {
++		return typeMatchesContractSpecifiers(program, t, matcher.ContractTypes)
++	}
++
++	return isKnownContractTypeName(typeSymbolName(t), matcher.ContractTypeNames)
++}
++
++func isContractValueType(typeChecker *checker.Checker, program *compiler.Program, t *checker.Type, matcher contractTypeMatcher) bool {
++	if typeChecker == nil || t == nil {
++		return false
++	}
++
++	if matchesContractType(program, t, matcher) {
++		return true
++	}
++
++	return utils.TypeRecurser(t, func(typePart *checker.Type) bool {
++		if matchesContractType(program, typePart, matcher) {
++			return true
++		}
++
++		apparentType := checker.Checker_getApparentType(typeChecker, typePart)
++		return apparentType != nil &&
++			apparentType != typePart &&
++			matchesContractType(program, apparentType, matcher)
++	})
++}
++
++var NoDiscardedContractValueRule = rule.Rule{
++	Name:             "no-discarded-contract-value",
++	RequiresTypeInfo: true,
++	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
++		contractTypes := parseOptions(options)
++
++		return rule.RuleListeners{
++			ast.KindExpressionStatement: func(node *ast.Node) {
++				exprStatement := node.AsExpressionStatement()
++				expression, ok := getContractCandidateExpression(exprStatement.Expression)
++				if !ok {
++					return
++				}
++
++				effectiveType := getEffectiveContractType(ctx.TypeChecker, expression)
++				if !isContractValueType(ctx.TypeChecker, ctx.Program, effectiveType, contractTypes) {
++					return
++				}
++
++				ctx.ReportNode(node, buildDiscardedContractValueMessage())
++			},
++		}
++	},
++}
+diff --git a/internal/rules/no_discarded_contract_value/no_discarded_contract_value_test.go b/internal/rules/no_discarded_contract_value/no_discarded_contract_value_test.go
+new file mode 100644
+index 00000000..98c6eaf9
+--- /dev/null
++++ b/internal/rules/no_discarded_contract_value/no_discarded_contract_value_test.go
+@@ -0,0 +1,241 @@
++package no_discarded_contract_value
++
++import (
++	"testing"
++
++	"github.com/web-infra-dev/rslint/internal/plugins/typescript/rules/fixtures"
++	"github.com/web-infra-dev/rslint/internal/rule_tester"
++	"github.com/web-infra-dev/rslint/internal/utils"
++)
++
++func TestNoDiscardedContractValueRule(t *testing.T) {
++	rule_tester.RunRuleTester(fixtures.GetRootDir(), "tsconfig.json", t, &NoDiscardedContractValueRule, []rule_tester.ValidTestCase{
++		{
++			Code: `
++type ResultLike<T, E> = { ok: true; value: T } | { ok: false; error: E };
++type DeleteUserError = { message: string };
++
++declare function deleteUser(id: string): Promise<ResultLike<null, DeleteUserError>>;
++declare function deleteUserVoid(id: string): Promise<void>;
++declare function runUsecase<T, E>(action: Promise<ResultLike<T, E>>, handlers: unknown): Promise<void>;
++
++async function handler(id: string, handlers: unknown) {
++  await deleteUserVoid(id);
++  return await deleteUser(id);
++}
++
++async function runner(id: string, handlers: unknown) {
++  await runUsecase(deleteUser(id), handlers);
++}
++
++async function assigned(id: string) {
++  const result = await deleteUser(id);
++  void result;
++}
++`,
++		},
++		{
++			Code: `
++type ResultLike<T, E> = { ok: true; value: T } | { ok: false; error: E };
++type DeleteUserError = { message: string };
++
++declare function deleteUser(id: string): Promise<ResultLike<null, DeleteUserError>>;
++
++function handler(id: string) {
++  return deleteUser(id);
++}
++`,
++		},
++		{
++			Code: `
++type ResultLike<T, E> = { ok: true; value: T } | { ok: false; error: E };
++
++declare function deleteUser(id: string): Promise<ResultLike<null, Error>>;
++
++async function handler(id: string) {
++  await deleteUser(id);
++}
++`,
++			Options: NoDiscardedContractValueOptions{
++				ContractTypeNames: []string{"UsecaseResult"},
++			},
++		},
++		{
++			Code: `
++import type { UsecaseResult } from "@other/contracts";
++
++declare function cancelOrder(id: string): Promise<UsecaseResult<null, Error>>;
++
++async function handler(id: string) {
++  await cancelOrder(id);
++}
++`,
++			Options: NoDiscardedContractValueOptions{
++				ContractTypes: []utils.TypeOrValueSpecifier{
++					{
++						From: utils.TypeOrValueSpecifierFromFile,
++						Name: []string{"UsecaseResult"},
++						Path: "contract-origin.ts",
++					},
++				},
++			},
++		},
++		{
++			Code: `
++import type { UsecaseResult } from "./contract-other-origin";
++
++declare function cancelOrder(id: string): Promise<UsecaseResult<null, Error>>;
++
++async function handler(id: string) {
++  await cancelOrder(id);
++}
++`,
++			Options: NoDiscardedContractValueOptions{
++				ContractTypes: []utils.TypeOrValueSpecifier{
++					{
++						From:    utils.TypeOrValueSpecifierFromPackage,
++						Package: "@acme/contracts",
++						Name:    []string{"UsecaseResult"},
++					},
++				},
++			},
++		},
++	}, []rule_tester.InvalidTestCase{
++		{
++			Code: `
++type ResultLike<T, E> = { ok: true; value: T } | { ok: false; error: E };
++type DeleteUserError = { message: string };
++
++declare function deleteUser(id: string): Promise<ResultLike<null, DeleteUserError>>;
++
++async function handler(id: string) {
++  await deleteUser(id);
++}
++`,
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++type UsecaseResult<T, E> = { type: "ok"; value: T } | { type: "error"; error: E };
++
++declare function deleteUser(id: string): Promise<UsecaseResult<null, Error>>;
++
++async function handler(id: string) {
++  void await deleteUser(id);
++}
++`,
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++type UsecaseResult<T, E> = { type: "ok"; value: T } | { type: "error"; error: E };
++
++declare function deleteUserSync(id: string): UsecaseResult<null, Error>;
++
++function handler(id: string) {
++  deleteUserSync(id);
++}
++`,
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++type DomainEffect<T, E> = { ok: true; value: T } | { ok: false; error: E };
++
++declare function deleteUser(id: string): Promise<DomainEffect<null, Error>>;
++
++async function handler(id: string) {
++  await deleteUser(id);
++}
++`,
++			Options: map[string]interface{}{
++				"contractTypeNames": []interface{}{"DomainEffect"},
++			},
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++interface Observable<T> {
++  subscribe(handler: (value: T) => void): void;
++}
++
++declare function streamUser(id: string): Observable<string>;
++
++function handler(id: string) {
++  void streamUser(id);
++}
++`,
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++import type { UsecaseResult as OrderUsecaseResult } from "./contract-origin";
++
++declare function cancelOrder(id: string): Promise<OrderUsecaseResult<null, Error>>;
++
++async function handler(id: string) {
++  await cancelOrder(id);
++}
++`,
++			Options: NoDiscardedContractValueOptions{
++				ContractTypes: []utils.TypeOrValueSpecifier{
++					{
++						From: utils.TypeOrValueSpecifierFromFile,
++						Name: []string{"UsecaseResult"},
++						Path: "contract-origin.ts",
++					},
++				},
++			},
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++		{
++			Code: `
++import type { UsecaseResult } from "@acme/contracts";
++
++declare function cancelOrder(id: string): Promise<UsecaseResult<null, Error>>;
++
++async function handler(id: string) {
++  await cancelOrder(id);
++}
++`,
++			Options: map[string]interface{}{
++				"contractTypes": []interface{}{
++					map[string]interface{}{
++						"from":    "package",
++						"package": "@acme/contracts",
++						"name":    []interface{}{"UsecaseResult"},
++					},
++				},
++			},
++			Errors: []rule_tester.InvalidTestCaseError{
++				{
++					MessageId: "discardedContractValue",
++				},
++			},
++		},
++	})
++}
