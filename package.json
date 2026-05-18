@@ -7,6 +7,7 @@
     "rslint:poc:patches": "bash ./pocs/rslint/scripts/apply-patches.sh",
     "rslint:poc:build": "pnpm run rslint:poc:patches && cd tools/rslint && go build -o rslint ./cmd/rslint",
     "rslint:poc:lint": "node ./pocs/rslint/scripts/run-rslint.mjs",
+    "rslint:poc:demo:error": "pnpm run rslint:poc:build && (./tools/rslint/rslint --config ./pocs/rslint/configs/rslint.contract.missing.json --format default || true)",
     "rslint:poc:check": "pnpm run rslint:poc:build && node ./pocs/rslint/scripts/check-fixtures.mjs",
     "oxlint:poc:check": "echo \"Oxlint PoC is not implemented yet\""
   },
