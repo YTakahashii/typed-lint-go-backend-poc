@@ -32,3 +32,33 @@ pnpm run oxlint:poc:demo:error
 - package-origin discarded/fixed
 
 Oxlint type-aware linting ignores the CLI `--tsconfig` override and auto-discovers `tsconfig.json` from each linted file. The fixture-local `examples/contract-value/src/tsconfig.json` is therefore part of the Oxlint PoC setup.
+
+## Result
+
+### Fixture Check
+
+```text
+[ok] contract-discarded.ts -> diagnostic x1
+[ok] contract-fixed.ts -> diagnostic x0
+[ok] contract-origin-discarded.ts -> diagnostic x1
+[ok] contract-origin-fixed.ts -> diagnostic x0
+[ok] contract-package-origin-discarded.ts -> diagnostic x1
+[ok] contract-package-origin-fixed.ts -> diagnostic x0
+```
+
+### Demo Error Output
+
+`pnpm run oxlint:poc:demo:error` runs the patched Oxlint CLI directly. The elapsed time and thread count can vary by machine.
+
+```text
+  x typescript(no-discarded-contract-value): returned contract value must be handled
+    ,-[examples/contract-value/src/contract-discarded.ts:9:3]
+  8 |   await cancelOrderVoid(id);
+  9 |   await cancelOrder(id);
+    :   ^^^^^^^^^^^^^^^^^^^^^^
+ 10 | }
+    `----
+
+Found 0 warnings and 1 error.
+Finished in 400ms on 1 file with 85 rules using 10 threads.
+```
