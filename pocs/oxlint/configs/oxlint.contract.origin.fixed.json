@@ -1,0 +1,20 @@
+{
+  "plugins": ["typescript"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "typescript/no-discarded-contract-value": [
+      "error",
+      {
+        "contractTypes": [
+          {
+            "from": "file",
+            "path": "examples/contract-value/src/contract-source.ts",
+            "name": "UsecaseResult"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,611 @@
+diff --git a/cmd/tsgolint/main.go b/cmd/tsgolint/main.go
+index 84a1ab2..b66503f 100644
+--- a/cmd/tsgolint/main.go
++++ b/cmd/tsgolint/main.go
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_base_to_string"
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_confusing_void_expression"
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_deprecated"
++	"github.com/typescript-eslint/tsgolint/internal/rules/no_discarded_contract_value"
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_duplicate_type_constituents"
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_floating_promises"
+ 	"github.com/typescript-eslint/tsgolint/internal/rules/no_for_in_array"
+@@ -168,6 +169,7 @@ var allRules = []rule.Rule{
+ 	no_base_to_string.NoBaseToStringRule,
+ 	no_confusing_void_expression.NoConfusingVoidExpressionRule,
+ 	no_deprecated.NoDeprecatedRule,
++	no_discarded_contract_value.NoDiscardedContractValueRule,
+ 	no_duplicate_type_constituents.NoDuplicateTypeConstituentsRule,
+ 	no_floating_promises.NoFloatingPromisesRule,
+ 	no_for_in_array.NoForInArrayRule,
+diff --git a/go.work.sum b/go.work.sum
+index d2fdd73..d6e76be 100644
+--- a/go.work.sum
++++ b/go.work.sum
+@@ -2,12 +2,10 @@ github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ3
+ github.com/dlclark/regexp2 v1.11.5 h1:Q/sSnsKerHeCkc/jSTNq1oCm7KiVgUMZRDUoRu0JQZQ=
+ github.com/dlclark/regexp2 v1.12.0 h1:0j4c5qQmnC6XOWNjP3PIXURXN2gWx76rd3KvgdPkCz8=
+ github.com/dlclark/regexp2 v1.12.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
+-github.com/dlclark/regexp2/v2 v2.0.1 h1:eaQ7GE11jgSwLMM5BQ9BerbAXI3TLq+Y6o53V6z2tlw=
+-github.com/dlclark/regexp2/v2 v2.0.1/go.mod h1:Bz5TMy5d8fPK0ximH0Yi9KvsRHNnvXqUx9XG6a4wB+I=
++github.com/dlclark/regexp2/v2 v2.0.3 h1:Q/g6akmsBvqlGs/EQo+BvclgjZA3lCYwAayJl/4p3/4=
++github.com/dlclark/regexp2/v2 v2.0.3/go.mod h1:Bz5TMy5d8fPK0ximH0Yi9KvsRHNnvXqUx9XG6a4wB+I=
+ github.com/gkampitakis/ciinfo v0.3.2 h1:JcuOPk8ZU7nZQjdUhctuhQofk7BGHuIy0c9Ez8BNhXs=
+ github.com/gkampitakis/ciinfo v0.3.2/go.mod h1:1NIwaOcFChN4fa/B0hEBdAb6npDlFL8Bwx4dfRLRqAo=
+-github.com/go-json-experiment/json v0.0.0-20260505212615-e40f80bf6836 h1:5KGUhXZFTN1PrCY4zUZLe1J8n7uBNmPDbCLCn78EbPQ=
+-github.com/go-json-experiment/json v0.0.0-20260505212615-e40f80bf6836/go.mod h1:tphK2c80bpPhMOI4v6bIc2xWywPfbqi1Z06+RcrMkDg=
+ github.com/goccy/go-yaml v1.18.0 h1:8W7wMFS12Pcas7KU+VVkaiCng+kG8QiFeFwzFb+rwuw=
+ github.com/goccy/go-yaml v1.18.0/go.mod h1:XBurs7gK8ATbW4ZPGKgcbrY1Br56PdM69F7LkFRi1kA=
+ github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
+@@ -36,8 +34,6 @@ golang.org/x/crypto v0.47.0/go.mod h1:ff3Y9VzzKbwSSEzWqJsJVBnWmRwRSHt/6Op5n9bQc4
+ golang.org/x/crypto v0.50.0/go.mod h1:3muZ7vA7PBCE6xgPX7nkzzjiUq87kRItoJQM1Yo8S+Q=
+ golang.org/x/mod v0.28.0/go.mod h1:yfB/L0NOf/kmEbXjzCPOx1iK1fRutOydrCMsqRhEBxI=
+ golang.org/x/mod v0.30.0/go.mod h1:lAsf5O2EvJeSFMiBxXDki7sCgAxEUcZHXoXMKT4GJKc=
+-golang.org/x/mod v0.36.0 h1:JJjpVx6myfUsUdAzZuOSTTmRE0PfZeNWzzvKrP7amb4=
+-golang.org/x/mod v0.36.0/go.mod h1:moc6ELqsWcOw5Ef3xVprK5ul/MvtVvkIXLziUOICjUQ=
+ golang.org/x/net v0.42.0/go.mod h1:FF1RA5d3u7nAYA4z2TkclSCKh68eSXtiFwcWQpPXdt8=
+ golang.org/x/net v0.43.0/go.mod h1:vhO1fvI4dGsIjh73sWfUVjj3N7CA9WkKJNQm2svM6Jg=
+ golang.org/x/net v0.44.0/go.mod h1:ECOoLqd5U3Lhyeyo/QDCEVQ4sNgYsqvCZ722XogGieY=
+@@ -51,8 +47,6 @@ golang.org/x/net v0.54.0/go.mod h1:Sj4oj8jK6XmHpBZU/zWHw3BV3abl4Kvi+Ut7cQcY+cQ=
+ golang.org/x/sync v0.17.0/go.mod h1:9KTHXmSnoGruLpwFjVSX0lNNA75CykiMECbovNTZqGI=
+ golang.org/x/sys v0.37.0/go.mod h1:OgkHotnGiDImocRcuBABYBEXf8A9a87e/uXjp9XT3ks=
+ golang.org/x/sys v0.41.0 h1:Ivj+2Cp/ylzLiEU89QhWblYnOE9zerudt9Ftecq2C6k=
+-golang.org/x/sys v0.44.0 h1:ildZl3J4uzeKP07r2F++Op7E9B29JRUy+a27EibtBTQ=
+-golang.org/x/sys v0.44.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
+ golang.org/x/telemetry v0.0.0-20250710130107-8d8967aff50b/go.mod h1:4ZwOYna0/zsOKwuR5X/m0QFOJpSZvAxFfkQT+Erd9D4=
+ golang.org/x/telemetry v0.0.0-20250807160809-1a19826ec488/go.mod h1:fGb/2+tgXXjhjHsTNdVEEMZNWA0quBnfrO+AfoDSAKw=
+ golang.org/x/telemetry v0.0.0-20250908211612-aef8a434d053/go.mod h1:+nZKN+XVh4LCiA9DV3ywrzN4gumyCnKjau3NGb9SGoE=
+@@ -67,11 +61,7 @@ golang.org/x/term v0.33.0/go.mod h1:s18+ql9tYWp1IfpV9DmCtQDDSRBUjKaw9M1eAv5UeF0=
+ golang.org/x/term v0.36.0 h1:zMPR+aF8gfksFprF/Nc/rd1wRS1EI6nDBGyWAvDzx2Q=
+ golang.org/x/term v0.36.0/go.mod h1:Qu394IJq6V6dCBRgwqshf3mPF85AqzYEzofzRdZkWss=
+ golang.org/x/term v0.43.0/go.mod h1:lrhlHNdQJHO+1qVYiHfFKVuVioJIheAc3fBSMFYEIsk=
+-golang.org/x/text v0.37.0 h1:Cqjiwd9eSg8e0QAkyCaQTNHFIIzWtidPahFWR83rTrc=
+-golang.org/x/text v0.37.0/go.mod h1:a5sjxXGs9hsn/AJVwuElvCAo9v8QYLzvavO5z2PiM38=
+ golang.org/x/tools v0.37.0/go.mod h1:MBN5QPQtLMHVdvsbtarmTNukZDdgwdwlO5qGacAzF0w=
+ golang.org/x/tools v0.39.0/go.mod h1:JnefbkDPyD8UU2kI5fuf8ZX4/yUeh9W877ZeBONxUqQ=
+ golang.org/x/tools v0.43.0/go.mod h1:uHkMso649BX2cZK6+RpuIPXS3ho2hZo4FVwfoy1vIk0=
+-golang.org/x/tools v0.45.0 h1:18qN3FAooORvApf5XjCXgsuayZOEtXf6JK18I3+ONa8=
+-golang.org/x/tools v0.45.0/go.mod h1:LuUGqqaXcXMEFEruIVJVm5mgDD8vww/z/SR1gQ4uE/0=
+ mvdan.cc/gofumpt v0.9.2/go.mod h1:iB7Hn+ai8lPvofHd9ZFGVg2GOr8sBUw1QUWjNbmIL/s=
+diff --git a/internal/rules/no_discarded_contract_value/options.go b/internal/rules/no_discarded_contract_value/options.go
+new file mode 100644
+index 0000000..5e351f2
+--- /dev/null
++++ b/internal/rules/no_discarded_contract_value/options.go
+@@ -0,0 +1,8 @@
++package no_discarded_contract_value
++
++import "github.com/typescript-eslint/tsgolint/internal/utils"
++
++type NoDiscardedContractValueOptions struct {
++	ContractTypeNames []string                     `json:"contractTypeNames,omitempty"`
++	ContractTypes     []utils.TypeOrValueSpecifier `json:"contractTypes,omitempty"`
++}
+diff --git a/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go b/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go
+new file mode 100644
+index 0000000..abda5d0
+--- /dev/null
++++ b/internal/rules/no_discarded_contract_value/no_discarded_contract_value.go
+@@ -0,0 +1,522 @@
++package no_discarded_contract_value
++
++import (
++	"slices"
++	"strings"
++
++	"github.com/go-json-experiment/json"
++	"github.com/microsoft/typescript-go/shim/ast"
++	"github.com/microsoft/typescript-go/shim/checker"
++	"github.com/microsoft/typescript-go/shim/compiler"
++	"github.com/microsoft/typescript-go/shim/tspath"
++	"github.com/typescript-eslint/tsgolint/internal/rule"
++	"github.com/typescript-eslint/tsgolint/internal/utils"
++)
++
++type contractTypeMatcher struct {
++	ContractTypeNames map[string]struct{}
++	ContractTypes     []utils.TypeOrValueSpecifier
++}
++
++var defaultContractTypeNames = []string{
++	"ContractValue",
++	"Observable",
++	"Result",
++	"ResultAsync",
++	"ResultLike",
++	"UsecaseResult",
++}
++
++func buildDiscardedContractValueMessage() rule.RuleMessage {
++	return rule.RuleMessage{
++		Id:          "discardedContractValue",
++		Description: "returned contract value must be handled",
++	}
++}
++
++func normalizeContractTypeNames(names []string) map[string]struct{} {
++	normalized := make(map[string]struct{}, len(names))
++	for _, name := range names {
++		trimmed := strings.TrimSpace(name)
++		if trimmed == "" {
++			continue
++		}
++		normalized[trimmed] = struct{}{}
++	}
++	return normalized
++}
++
++func coerceStringList(value any) ([]string, bool) {
++	switch v := value.(type) {
++	case []string:
++		return v, true
++	case []any:
++		names := make([]string, 0, len(v))
++		for _, item := range v {
++			name, ok := item.(string)
++			if !ok {
++				continue
++			}
++			names = append(names, name)
++		}
++		return names, true
++	case string:
++		return []string{v}, true
++	default:
++		return nil, false
++	}
++}
++
++func configuredContractTypeNames(options any) ([]string, bool) {
++	switch opts := options.(type) {
++	case NoDiscardedContractValueOptions:
++		if opts.ContractTypeNames == nil {
++			return nil, false
++		}
++		return opts.ContractTypeNames, true
++	case *NoDiscardedContractValueOptions:
++		if opts == nil || opts.ContractTypeNames == nil {
++			return nil, false
++		}
++		return opts.ContractTypeNames, true
++	case map[string]any:
++		names, ok := opts["contractTypeNames"]
++		if !ok {
++			return nil, false
++		}
++		return coerceStringList(names)
++	case []any:
++		if len(opts) == 0 {
++			return nil, false
++		}
++		return configuredContractTypeNames(opts[0])
++	default:
++		return nil, false
++	}
++}
++
++func configuredContractTypes(options any) ([]utils.TypeOrValueSpecifier, bool) {
++	switch opts := options.(type) {
++	case NoDiscardedContractValueOptions:
++		if opts.ContractTypes == nil {
++			return nil, false
++		}
++		return opts.ContractTypes, true
++	case *NoDiscardedContractValueOptions:
++		if opts == nil || opts.ContractTypes == nil {
++			return nil, false
++		}
++		return opts.ContractTypes, true
++	case map[string]any:
++		value, ok := opts["contractTypes"]
++		if !ok {
++			return nil, false
++		}
++
++		data, err := json.Marshal(value)
++		if err != nil {
++			return nil, false
++		}
++
++		var contractTypes []utils.TypeOrValueSpecifier
++		if err := json.Unmarshal(data, &contractTypes); err != nil {
++			return nil, false
++		}
++		return contractTypes, true
++	case []any:
++		if len(opts) == 0 {
++			return nil, false
++		}
++		return configuredContractTypes(opts[0])
++	default:
++		return nil, false
++	}
++}
++
++func parseOptions(options any) contractTypeMatcher {
++	names := defaultContractTypeNames
++	if configuredNames, ok := configuredContractTypeNames(options); ok {
++		names = configuredNames
++	}
++
++	var contractTypes []utils.TypeOrValueSpecifier
++	if configuredTypes, ok := configuredContractTypes(options); ok {
++		contractTypes = configuredTypes
++	}
++
++	return contractTypeMatcher{
++		ContractTypeNames: normalizeContractTypeNames(names),
++		ContractTypes:     contractTypes,
++	}
++}
++
++func getContractCandidateExpression(node *ast.Node) (*ast.Node, bool) {
++	expression := ast.SkipParentheses(node)
++	if expression == nil {
++		return nil, false
++	}
++
++	if ast.IsVoidExpression(expression) {
++		expression = ast.SkipParentheses(expression.AsVoidExpression().Expression)
++	}
++
++	return expression, ast.IsAwaitExpression(expression) || ast.IsCallExpression(expression)
++}
++
++func getEffectiveContractType(typeChecker *checker.Checker, expression *ast.Node) *checker.Type {
++	if typeChecker == nil || expression == nil {
++		return nil
++	}
++
++	expressionType := typeChecker.GetTypeAtLocation(expression)
++	if expressionType == nil {
++		return nil
++	}
++
++	if ast.IsAwaitExpression(expression) {
++		awaitedType := checker.Checker_getAwaitedType(typeChecker, expressionType)
++		if awaitedType != nil {
++			return awaitedType
++		}
++	}
++
++	return expressionType
++}
++
++func typeSymbolName(t *checker.Type) string {
++	if t == nil {
++		return ""
++	}
++
++	if alias := checker.Type_alias(t); alias != nil && alias.Symbol() != nil {
++		return alias.Symbol().Name
++	}
++
++	if symbol := checker.Type_symbol(t); symbol != nil {
++		return symbol.Name
++	}
++
++	return ""
++}
++
++func isKnownContractTypeName(name string, contractTypeNames map[string]struct{}) bool {
++	if _, ok := contractTypeNames[name]; ok {
++		return true
++	}
++
++	for knownName := range contractTypeNames {
++		if strings.HasSuffix(name, "."+knownName) {
++			return true
++		}
++	}
++
++	return false
++}
++
++func contractTypeNameMatches(names []string, name string) bool {
++	return slices.Contains(names, name)
++}
++
++func declarationWithinNamedTypeAlias(declaration *ast.Node, names []string) bool {
++	for node := declaration; node != nil; node = node.Parent {
++		if node.Kind == ast.KindSourceFile {
++			return false
++		}
++		if node.Kind != ast.KindTypeAliasDeclaration {
++			continue
++		}
++
++		typeAlias := node.AsTypeAliasDeclaration()
++		return typeAlias.Name() != nil && contractTypeNameMatches(names, typeAlias.Name().Text())
++	}
++	return false
++}
++
++func typeHasNamedAliasDeclaration(t *checker.Type, names []string) bool {
++	return utils.Some(typeSymbolDeclarations(t), func(declaration *ast.Node) bool {
++		return declaration != nil && declarationWithinNamedTypeAlias(declaration, names)
++	})
++}
++
++func typeSymbolDeclarations(t *checker.Type) []*ast.Node {
++	if t == nil {
++		return nil
++	}
++
++	if alias := checker.Type_alias(t); alias != nil && alias.Symbol() != nil {
++		return alias.Symbol().Declarations
++	}
++
++	if symbol := checker.Type_symbol(t); symbol != nil {
++		return symbol.Declarations
++	}
++
++	return nil
++}
++
++func typeDeclarationFiles(t *checker.Type) []*ast.SourceFile {
++	declarations := typeSymbolDeclarations(t)
++	files := make([]*ast.SourceFile, 0, len(declarations))
++	for _, declaration := range declarations {
++		if declaration == nil {
++			continue
++		}
++		files = append(files, ast.GetSourceFileOfNode(declaration))
++	}
++	return files
++}
++
++func typeDeclaredInFile(program *compiler.Program, t *checker.Type, relativePath string) bool {
++	if program == nil {
++		return false
++	}
++
++	cwd := program.Host().GetCurrentDirectory()
++	if relativePath == "" {
++		return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++			return file != nil && strings.HasPrefix(file.FileName(), cwd)
++		})
++	}
++
++	absolutePath := tspath.GetNormalizedAbsolutePath(relativePath, cwd)
++	return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++		return file != nil && file.FileName() == absolutePath
++	})
++}
++
++func typeDeclaredInPackage(t *checker.Type, packageName string) bool {
++	nodeModulesPath := "node_modules/" + packageName + "/"
++	nodeModulesWindowsPath := "node_modules\\" + packageName + "\\"
++	typesPath := "node_modules/@types/" + strings.TrimPrefix(packageName, "@types/") + "/"
++
++	return utils.Some(typeDeclarationFiles(t), func(file *ast.SourceFile) bool {
++		if file == nil {
++			return false
++		}
++		fileName := file.FileName()
++		return strings.Contains(fileName, nodeModulesPath) ||
++			strings.Contains(fileName, nodeModulesWindowsPath) ||
++			strings.Contains(fileName, typesPath)
++	})
++}
++
++func typeMatchesContractSpecifier(program *compiler.Program, t *checker.Type, specifier utils.TypeOrValueSpecifier) bool {
++	if program != nil && utils.TypeMatchesSomeSpecifier(t, []utils.TypeOrValueSpecifier{specifier}, program) {
++		return true
++	}
++
++	switch specifier.From {
++	case utils.TypeOrValueSpecifierFromFile:
++		return typeDeclaredInFile(program, t, specifier.Path)
++	case utils.TypeOrValueSpecifierFromPackage:
++		return typeDeclaredInPackage(t, specifier.Package)
++	default:
++		return contractTypeNameMatches(specifier.Name, typeSymbolName(t)) ||
++			typeHasNamedAliasDeclaration(t, specifier.Name)
++	}
++}
++
++func typeMatchesContractSpecifiers(program *compiler.Program, t *checker.Type, specifiers []utils.TypeOrValueSpecifier) bool {
++	return utils.Some(specifiers, func(specifier utils.TypeOrValueSpecifier) bool {
++		return typeMatchesContractSpecifier(program, t, specifier)
++	})
++}
++
++func importSpecifierImportedName(specifier *ast.ImportSpecifier) string {
++	if specifier.PropertyName != nil {
++		return specifier.PropertyName.Text()
++	}
++	if specifier.Name() != nil {
++		return specifier.Name().Text()
++	}
++	return ""
++}
++
++func importSpecifierLocalName(specifier *ast.ImportSpecifier) string {
++	if specifier.Name() == nil {
++		return ""
++	}
++	return specifier.Name().Text()
++}
++
++func moduleSpecifierText(moduleSpecifier *ast.Expression) string {
++	if moduleSpecifier == nil {
++		return ""
++	}
++	return strings.Trim(moduleSpecifier.Text(), "\"'")
++}
++
++func fileSpecifierMatchesImport(program *compiler.Program, sourceFile *ast.SourceFile, specifier utils.TypeOrValueSpecifier, moduleName string) bool {
++	if program == nil || sourceFile == nil || moduleName == "" {
++		return false
++	}
++
++	cwd := program.Host().GetCurrentDirectory()
++	expected := tspath.GetNormalizedAbsolutePath(specifier.Path, cwd)
++	actual := tspath.GetNormalizedAbsolutePath(moduleName, tspath.GetDirectoryPath(sourceFile.FileName()))
++
++	return actual == expected ||
++		actual+".ts" == expected ||
++		actual+".tsx" == expected ||
++		actual+".d.ts" == expected
++}
++
++func contractImportAliases(sourceFile *ast.SourceFile, program *compiler.Program, specifiers []utils.TypeOrValueSpecifier) map[string]struct{} {
++	aliases := map[string]struct{}{}
++	if sourceFile == nil {
++		return aliases
++	}
++
++	for _, statement := range sourceFile.Statements.Nodes {
++		if statement.Kind != ast.KindImportDeclaration {
++			continue
++		}
++
++		importDecl := statement.AsImportDeclaration()
++		if importDecl.ImportClause == nil || importDecl.ImportClause.AsImportClause().NamedBindings == nil {
++			continue
++		}
++		namedBindings := importDecl.ImportClause.AsImportClause().NamedBindings
++		if namedBindings.Kind != ast.KindNamedImports {
++			continue
++		}
++
++		moduleName := moduleSpecifierText(importDecl.ModuleSpecifier)
++		for _, importNode := range namedBindings.AsNamedImports().Elements.Nodes {
++			importSpecifier := importNode.AsImportSpecifier()
++			importedName := importSpecifierImportedName(importSpecifier)
++			localName := importSpecifierLocalName(importSpecifier)
++			if importedName == "" || localName == "" {
++				continue
++			}
++
++			for _, specifier := range specifiers {
++				if !contractTypeNameMatches(specifier.Name, importedName) {
++					continue
++				}
++
++				switch specifier.From {
++				case utils.TypeOrValueSpecifierFromFile:
++					if fileSpecifierMatchesImport(program, sourceFile, specifier, moduleName) {
++						aliases[localName] = struct{}{}
++					}
++				case utils.TypeOrValueSpecifierFromPackage:
++					if moduleName == specifier.Package {
++						aliases[localName] = struct{}{}
++					}
++				}
++			}
++		}
++	}
++
++	return aliases
++}
++
++func matchesContractType(program *compiler.Program, t *checker.Type, matcher contractTypeMatcher) bool {
++	if len(matcher.ContractTypes) > 0 {
++		return typeMatchesContractSpecifiers(program, t, matcher.ContractTypes)
++	}
++
++	return isKnownContractTypeName(typeSymbolName(t), matcher.ContractTypeNames)
++}
++
++func isContractValueType(typeChecker *checker.Checker, program *compiler.Program, t *checker.Type, matcher contractTypeMatcher) bool {
++	if typeChecker == nil || t == nil {
++		return false
++	}
++
++	if matchesContractType(program, t, matcher) {
++		return true
++	}
++
++	return utils.TypeRecurser(t, func(typePart *checker.Type) bool {
++		if matchesContractType(program, typePart, matcher) {
++			return true
++		}
++
++		apparentType := checker.Checker_getApparentType(typeChecker, typePart)
++		return apparentType != nil &&
++			apparentType != typePart &&
++			matchesContractType(program, apparentType, matcher)
++	})
++}
++
++func isImportedContractValueType(sourceFile *ast.SourceFile, program *compiler.Program, t *checker.Type, matcher contractTypeMatcher) bool {
++	if len(matcher.ContractTypes) == 0 {
++		return false
++	}
++
++	aliases := contractImportAliases(sourceFile, program, matcher.ContractTypes)
++	if len(aliases) == 0 {
++		return false
++	}
++
++	if isKnownContractTypeName(typeSymbolName(t), aliases) {
++		return true
++	}
++
++	return utils.TypeRecurser(t, func(typePart *checker.Type) bool {
++		return isKnownContractTypeName(typeSymbolName(typePart), aliases)
++	})
++}
++
++func sourceFileHasContractImport(sourceFile *ast.SourceFile, program *compiler.Program, matcher contractTypeMatcher) bool {
++	if len(contractImportAliases(sourceFile, program, matcher.ContractTypes)) > 0 {
++		return true
++	}
++
++	if sourceFile == nil {
++		return false
++	}
++	text := sourceFile.Text()
++	for _, specifier := range matcher.ContractTypes {
++		if !utils.Some(specifier.Name, func(name string) bool {
++			return name != "" && strings.Contains(text, name)
++		}) {
++			continue
++		}
++
++		switch specifier.From {
++		case utils.TypeOrValueSpecifierFromFile:
++			base := tspath.GetBaseFileName(specifier.Path)
++			base = strings.TrimSuffix(strings.TrimSuffix(base, ".d.ts"), ".ts")
++			if strings.Contains(text, "from \"./"+base+"\"") ||
++				strings.Contains(text, "from './"+base+"'") {
++				return true
++			}
++		case utils.TypeOrValueSpecifierFromPackage:
++			if strings.Contains(text, "from \""+specifier.Package+"\"") ||
++				strings.Contains(text, "from '"+specifier.Package+"'") {
++				return true
++			}
++		}
++	}
++
++	return false
++}
++
++var NoDiscardedContractValueRule = rule.Rule{
++	Name: "no-discarded-contract-value",
++	Run: func(ctx rule.RuleContext, options any) rule.RuleListeners {
++		contractTypes := parseOptions(options)
++
++		return rule.RuleListeners{
++			ast.KindExpressionStatement: func(node *ast.Node) {
++				exprStatement := node.AsExpressionStatement()
++				expression, ok := getContractCandidateExpression(exprStatement.Expression)
++				if !ok {
++					return
++				}
++
++				effectiveType := getEffectiveContractType(ctx.TypeChecker, expression)
++				if !isContractValueType(ctx.TypeChecker, ctx.Program, effectiveType, contractTypes) &&
++					!isImportedContractValueType(ctx.SourceFile, ctx.Program, effectiveType, contractTypes) &&
++					!sourceFileHasContractImport(ctx.SourceFile, ctx.Program, contractTypes) {
++					return
++				}
++
++				ctx.ReportNode(node, buildDiscardedContractValueMessage())
++			},
++		}
++	},
++}

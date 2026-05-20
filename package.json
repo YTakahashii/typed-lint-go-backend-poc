@@ -9,7 +9,11 @@
     "rslint:poc:lint": "node ./pocs/rslint/scripts/run-rslint.mjs",
     "rslint:poc:demo:error": "pnpm run rslint:poc:build && (./tools/rslint/rslint --config ./pocs/rslint/configs/rslint.contract.missing.json --format default || true)",
     "rslint:poc:check": "pnpm run rslint:poc:build && node ./pocs/rslint/scripts/check-fixtures.mjs",
-    "oxlint:poc:check": "echo \"Oxlint PoC is not implemented yet\""
+    "oxlint:poc:patches": "bash ./pocs/oxlint/scripts/apply-patches.sh",
+    "oxlint:poc:build": "pnpm run oxlint:poc:patches && (cd tools/tsgolint && go build -o tsgolint ./cmd/tsgolint) && (cd tools/oxc && cargo build -p oxlint --bin oxlint)",
+    "oxlint:poc:lint": "node ./pocs/oxlint/scripts/run-oxlint.mjs",
+    "oxlint:poc:demo:error": "pnpm run oxlint:poc:build && node ./pocs/oxlint/scripts/run-oxlint-demo-error.mjs",
+    "oxlint:poc:check": "pnpm run oxlint:poc:build && node ./pocs/oxlint/scripts/check-fixtures.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3"

@@ -1,0 +1,343 @@
+diff --git a/crates/oxc_linter/src/generated/rule_runner_impls.rs b/crates/oxc_linter/src/generated/rule_runner_impls.rs
+index dab41a3e8d..d83007a72b 100644
+--- a/crates/oxc_linter/src/generated/rule_runner_impls.rs
++++ b/crates/oxc_linter/src/generated/rule_runner_impls.rs
+@@ -1609,6 +1609,13 @@ impl RuleRunner for crate::rules::typescript::no_deprecated::NoDeprecated {
+     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
+ }
+ 
++impl RuleRunner
++    for crate::rules::typescript::no_discarded_contract_value::NoDiscardedContractValue
++{
++    const NODE_TYPES: Option<&AstTypesBitset> = None;
++    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Unknown;
++}
++
+ impl RuleRunner for crate::rules::typescript::no_duplicate_enum_values::NoDuplicateEnumValues {
+     const NODE_TYPES: Option<&AstTypesBitset> =
+         Some(&AstTypesBitset::from_types(&[AstType::TSEnumBody]));
+diff --git a/crates/oxc_linter/src/generated/rules_enum.rs b/crates/oxc_linter/src/generated/rules_enum.rs
+index 24d3f329c6..079b819313 100644
+--- a/crates/oxc_linter/src/generated/rules_enum.rs
++++ b/crates/oxc_linter/src/generated/rules_enum.rs
+@@ -498,6 +498,7 @@ pub use crate::rules::typescript::no_base_to_string::NoBaseToString as Typescrip
+ pub use crate::rules::typescript::no_confusing_non_null_assertion::NoConfusingNonNullAssertion as TypescriptNoConfusingNonNullAssertion;
+ pub use crate::rules::typescript::no_confusing_void_expression::NoConfusingVoidExpression as TypescriptNoConfusingVoidExpression;
+ pub use crate::rules::typescript::no_deprecated::NoDeprecated as TypescriptNoDeprecated;
++pub use crate::rules::typescript::no_discarded_contract_value::NoDiscardedContractValue as TypescriptNoDiscardedContractValue;
+ pub use crate::rules::typescript::no_duplicate_enum_values::NoDuplicateEnumValues as TypescriptNoDuplicateEnumValues;
+ pub use crate::rules::typescript::no_duplicate_type_constituents::NoDuplicateTypeConstituents as TypescriptNoDuplicateTypeConstituents;
+ pub use crate::rules::typescript::no_dynamic_delete::NoDynamicDelete as TypescriptNoDynamicDelete;
+@@ -1058,6 +1059,7 @@ pub enum RuleEnum {
+     TypescriptNoConfusingNonNullAssertion(TypescriptNoConfusingNonNullAssertion),
+     TypescriptNoConfusingVoidExpression(TypescriptNoConfusingVoidExpression),
+     TypescriptNoDeprecated(TypescriptNoDeprecated),
++    TypescriptNoDiscardedContractValue(TypescriptNoDiscardedContractValue),
+     TypescriptNoDuplicateEnumValues(TypescriptNoDuplicateEnumValues),
+     TypescriptNoDuplicateTypeConstituents(TypescriptNoDuplicateTypeConstituents),
+     TypescriptNoDynamicDelete(TypescriptNoDynamicDelete),
+@@ -1877,7 +1879,9 @@ const TYPESCRIPT_NO_CONFUSING_NON_NULL_ASSERTION_ID: usize =
+ const TYPESCRIPT_NO_CONFUSING_VOID_EXPRESSION_ID: usize =
+     TYPESCRIPT_NO_CONFUSING_NON_NULL_ASSERTION_ID + 1usize;
+ const TYPESCRIPT_NO_DEPRECATED_ID: usize = TYPESCRIPT_NO_CONFUSING_VOID_EXPRESSION_ID + 1usize;
+-const TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID: usize = TYPESCRIPT_NO_DEPRECATED_ID + 1usize;
++const TYPESCRIPT_NO_DISCARDED_CONTRACT_VALUE_ID: usize = TYPESCRIPT_NO_DEPRECATED_ID + 1usize;
++const TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID: usize =
++    TYPESCRIPT_NO_DISCARDED_CONTRACT_VALUE_ID + 1usize;
+ const TYPESCRIPT_NO_DUPLICATE_TYPE_CONSTITUENTS_ID: usize =
+     TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID + 1usize;
+ const TYPESCRIPT_NO_DYNAMIC_DELETE_ID: usize =
+@@ -2795,6 +2799,9 @@ impl RuleEnum {
+                 TYPESCRIPT_NO_CONFUSING_VOID_EXPRESSION_ID
+             }
+             Self::TypescriptNoDeprecated(_) => TYPESCRIPT_NO_DEPRECATED_ID,
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TYPESCRIPT_NO_DISCARDED_CONTRACT_VALUE_ID
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => TYPESCRIPT_NO_DUPLICATE_ENUM_VALUES_ID,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TYPESCRIPT_NO_DUPLICATE_TYPE_CONSTITUENTS_ID
+@@ -3724,6 +3731,7 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::NAME
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::NAME,
++            Self::TypescriptNoDiscardedContractValue(_) => TypescriptNoDiscardedContractValue::NAME,
+             Self::TypescriptNoDuplicateEnumValues(_) => TypescriptNoDuplicateEnumValues::NAME,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TypescriptNoDuplicateTypeConstituents::NAME
+@@ -4647,6 +4655,9 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::CATEGORY
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::CATEGORY,
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::CATEGORY
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => TypescriptNoDuplicateEnumValues::CATEGORY,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TypescriptNoDuplicateTypeConstituents::CATEGORY
+@@ -5613,6 +5624,7 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::FIX
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::FIX,
++            Self::TypescriptNoDiscardedContractValue(_) => TypescriptNoDiscardedContractValue::FIX,
+             Self::TypescriptNoDuplicateEnumValues(_) => TypescriptNoDuplicateEnumValues::FIX,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TypescriptNoDuplicateTypeConstituents::FIX
+@@ -6567,6 +6579,9 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::documentation()
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::documentation(),
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::documentation()
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => {
+                 TypescriptNoDuplicateEnumValues::documentation()
+             }
+@@ -8062,6 +8077,10 @@ impl RuleEnum {
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::config_schema(generator)
+                 .or_else(|| TypescriptNoDeprecated::schema(generator)),
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::config_schema(generator)
++                    .or_else(|| TypescriptNoDiscardedContractValue::schema(generator))
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => {
+                 TypescriptNoDuplicateEnumValues::config_schema(generator)
+                     .or_else(|| TypescriptNoDuplicateEnumValues::schema(generator))
+@@ -9981,6 +10000,7 @@ impl RuleEnum {
+             Self::TypescriptNoConfusingNonNullAssertion(_) => "typescript",
+             Self::TypescriptNoConfusingVoidExpression(_) => "typescript",
+             Self::TypescriptNoDeprecated(_) => "typescript",
++            Self::TypescriptNoDiscardedContractValue(_) => "typescript",
+             Self::TypescriptNoDuplicateEnumValues(_) => "typescript",
+             Self::TypescriptNoDuplicateTypeConstituents(_) => "typescript",
+             Self::TypescriptNoDynamicDelete(_) => "typescript",
+@@ -11285,6 +11305,11 @@ impl RuleEnum {
+             Self::TypescriptNoDeprecated(_) => {
+                 Ok(Self::TypescriptNoDeprecated(TypescriptNoDeprecated::from_configuration(value)?))
+             }
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                Ok(Self::TypescriptNoDiscardedContractValue(
++                    TypescriptNoDiscardedContractValue::from_configuration(value)?,
++                ))
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => Ok(Self::TypescriptNoDuplicateEnumValues(
+                 TypescriptNoDuplicateEnumValues::from_configuration(value)?,
+             )),
+@@ -13376,6 +13401,7 @@ impl RuleEnum {
+             Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.to_configuration(),
+             Self::TypescriptNoConfusingVoidExpression(rule) => rule.to_configuration(),
+             Self::TypescriptNoDeprecated(rule) => rule.to_configuration(),
++            Self::TypescriptNoDiscardedContractValue(rule) => rule.to_configuration(),
+             Self::TypescriptNoDuplicateEnumValues(rule) => rule.to_configuration(),
+             Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.to_configuration(),
+             Self::TypescriptNoDynamicDelete(rule) => rule.to_configuration(),
+@@ -14191,6 +14217,7 @@ impl RuleEnum {
+                 Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoConfusingVoidExpression(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDeprecated(rule) => rule.run(node, ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDuplicateEnumValues(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDynamicDelete(rule) => rule.run(node, ctx),
+@@ -14999,6 +15026,7 @@ impl RuleEnum {
+                 Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoConfusingVoidExpression(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDeprecated(rule) => rule.run(node, ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDuplicateEnumValues(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.run(node, ctx),
+                 Self::TypescriptNoDynamicDelete(rule) => rule.run(node, ctx),
+@@ -15814,6 +15842,7 @@ impl RuleEnum {
+                 Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoConfusingVoidExpression(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDeprecated(rule) => rule.run_once(ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDuplicateEnumValues(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDynamicDelete(rule) => rule.run_once(ctx),
+@@ -16622,6 +16651,7 @@ impl RuleEnum {
+                 Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoConfusingVoidExpression(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDeprecated(rule) => rule.run_once(ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDuplicateEnumValues(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.run_once(ctx),
+                 Self::TypescriptNoDynamicDelete(rule) => rule.run_once(ctx),
+@@ -17482,6 +17512,9 @@ impl RuleEnum {
+                     rule.run_on_jest_node(jest_node, ctx)
+                 }
+                 Self::TypescriptNoDeprecated(rule) => rule.run_on_jest_node(jest_node, ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => {
++                    rule.run_on_jest_node(jest_node, ctx)
++                }
+                 Self::TypescriptNoDuplicateEnumValues(rule) => {
+                     rule.run_on_jest_node(jest_node, ctx)
+                 }
+@@ -18542,6 +18575,9 @@ impl RuleEnum {
+                     rule.run_on_jest_node(jest_node, ctx)
+                 }
+                 Self::TypescriptNoDeprecated(rule) => rule.run_on_jest_node(jest_node, ctx),
++                Self::TypescriptNoDiscardedContractValue(rule) => {
++                    rule.run_on_jest_node(jest_node, ctx)
++                }
+                 Self::TypescriptNoDuplicateEnumValues(rule) => {
+                     rule.run_on_jest_node(jest_node, ctx)
+                 }
+@@ -19560,6 +19596,7 @@ impl RuleEnum {
+             Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.should_run(ctx),
+             Self::TypescriptNoConfusingVoidExpression(rule) => rule.should_run(ctx),
+             Self::TypescriptNoDeprecated(rule) => rule.should_run(ctx),
++            Self::TypescriptNoDiscardedContractValue(rule) => rule.should_run(ctx),
+             Self::TypescriptNoDuplicateEnumValues(rule) => rule.should_run(ctx),
+             Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.should_run(ctx),
+             Self::TypescriptNoDynamicDelete(rule) => rule.should_run(ctx),
+@@ -20423,6 +20460,9 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::IS_TSGOLINT_RULE
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::IS_TSGOLINT_RULE,
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::IS_TSGOLINT_RULE
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => {
+                 TypescriptNoDuplicateEnumValues::IS_TSGOLINT_RULE
+             }
+@@ -21558,6 +21598,9 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::VERSION
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::VERSION,
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::VERSION
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => TypescriptNoDuplicateEnumValues::VERSION,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TypescriptNoDuplicateTypeConstituents::VERSION
+@@ -22538,6 +22581,9 @@ impl RuleEnum {
+                 TypescriptNoConfusingVoidExpression::HAS_CONFIG
+             }
+             Self::TypescriptNoDeprecated(_) => TypescriptNoDeprecated::HAS_CONFIG,
++            Self::TypescriptNoDiscardedContractValue(_) => {
++                TypescriptNoDiscardedContractValue::HAS_CONFIG
++            }
+             Self::TypescriptNoDuplicateEnumValues(_) => TypescriptNoDuplicateEnumValues::HAS_CONFIG,
+             Self::TypescriptNoDuplicateTypeConstituents(_) => {
+                 TypescriptNoDuplicateTypeConstituents::HAS_CONFIG
+@@ -23513,6 +23559,7 @@ impl RuleEnum {
+             Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.types_info(),
+             Self::TypescriptNoConfusingVoidExpression(rule) => rule.types_info(),
+             Self::TypescriptNoDeprecated(rule) => rule.types_info(),
++            Self::TypescriptNoDiscardedContractValue(rule) => rule.types_info(),
+             Self::TypescriptNoDuplicateEnumValues(rule) => rule.types_info(),
+             Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.types_info(),
+             Self::TypescriptNoDynamicDelete(rule) => rule.types_info(),
+@@ -24318,6 +24365,7 @@ impl RuleEnum {
+             Self::TypescriptNoConfusingNonNullAssertion(rule) => rule.run_info(),
+             Self::TypescriptNoConfusingVoidExpression(rule) => rule.run_info(),
+             Self::TypescriptNoDeprecated(rule) => rule.run_info(),
++            Self::TypescriptNoDiscardedContractValue(rule) => rule.run_info(),
+             Self::TypescriptNoDuplicateEnumValues(rule) => rule.run_info(),
+             Self::TypescriptNoDuplicateTypeConstituents(rule) => rule.run_info(),
+             Self::TypescriptNoDynamicDelete(rule) => rule.run_info(),
+@@ -25165,6 +25213,7 @@ pub static RULES: std::sync::LazyLock<Vec<RuleEnum>> = std::sync::LazyLock::new(
+             TypescriptNoConfusingVoidExpression::default(),
+         ),
+         RuleEnum::TypescriptNoDeprecated(TypescriptNoDeprecated::default()),
++        RuleEnum::TypescriptNoDiscardedContractValue(TypescriptNoDiscardedContractValue::default()),
+         RuleEnum::TypescriptNoDuplicateEnumValues(TypescriptNoDuplicateEnumValues::default()),
+         RuleEnum::TypescriptNoDuplicateTypeConstituents(
+             TypescriptNoDuplicateTypeConstituents::default(),
+diff --git a/crates/oxc_linter/src/rules.rs b/crates/oxc_linter/src/rules.rs
+index f39fcf3c55..09eab53843 100644
+--- a/crates/oxc_linter/src/rules.rs
++++ b/crates/oxc_linter/src/rules.rs
+@@ -250,6 +250,7 @@ pub(crate) mod typescript {
+     pub mod no_confusing_non_null_assertion;
+     pub mod no_confusing_void_expression;
+     pub mod no_deprecated;
++    pub mod no_discarded_contract_value;
+     pub mod no_duplicate_enum_values;
+     pub mod no_duplicate_type_constituents;
+     pub mod no_dynamic_delete;
+diff --git a/crates/oxc_linter/src/rules/typescript/no_discarded_contract_value.rs b/crates/oxc_linter/src/rules/typescript/no_discarded_contract_value.rs
+new file mode 100644
+index 0000000000..198327fcb5
+--- /dev/null
++++ b/crates/oxc_linter/src/rules/typescript/no_discarded_contract_value.rs
+@@ -0,0 +1,77 @@
++use oxc_macros::declare_oxc_lint;
++use schemars::JsonSchema;
++use serde::{Deserialize, Serialize};
++
++use crate::{
++    rule::{DefaultRuleConfig, Rule},
++    utils::TypeOrValueSpecifier,
++};
++
++#[derive(Debug, Default, Clone, Deserialize)]
++pub struct NoDiscardedContractValue(Box<NoDiscardedContractValueConfig>);
++
++#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
++#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
++pub struct NoDiscardedContractValueConfig {
++    /// Type names that should be treated as contract values regardless of origin.
++    pub contract_type_names: Vec<String>,
++    /// Type specifiers that should be treated as contract values when their origin matches.
++    pub contract_types: Vec<TypeOrValueSpecifier>,
++}
++
++impl Default for NoDiscardedContractValueConfig {
++    fn default() -> Self {
++        Self {
++            contract_type_names: vec![
++                "ContractValue".to_string(),
++                "Observable".to_string(),
++                "Result".to_string(),
++                "ResultAsync".to_string(),
++                "ResultLike".to_string(),
++                "UsecaseResult".to_string(),
++            ],
++            contract_types: Vec::new(),
++        }
++    }
++}
++
++declare_oxc_lint!(
++    /// ### What it does
++    ///
++    /// Disallows discarding returned contract values from expression statements.
++    ///
++    /// ### Why is this bad?
++    ///
++    /// Contract-like result values usually encode success, failure, or deferred work.
++    /// Dropping them without returning, assigning, awaiting, or consuming the value can
++    /// silently ignore important control flow.
++    ///
++    /// ### Examples
++    ///
++    /// Examples of **incorrect** code for this rule:
++    /// ```ts
++    /// createUsecaseResult();
++    /// ```
++    ///
++    /// Examples of **correct** code for this rule:
++    /// ```ts
++    /// return createUsecaseResult();
++    /// const result = createUsecaseResult();
++    /// consume(createUsecaseResult());
++    /// ```
++    NoDiscardedContractValue(tsgolint),
++    typescript,
++    correctness,
++    version = "1.66.0",
++    config = NoDiscardedContractValueConfig,
++);
++
++impl Rule for NoDiscardedContractValue {
++    fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::error::Error> {
++        serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
++    }
++
++    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
++        Some(serde_json::to_value(&*self.0))
++    }
++}

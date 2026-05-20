@@ -1,0 +1,14 @@
+{
+  "plugins": ["typescript"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "typescript/no-discarded-contract-value": [
+      "error",
+      {
+        "contractTypeNames": ["UsecaseResult"]
+      }
+    ]
+  }
+}

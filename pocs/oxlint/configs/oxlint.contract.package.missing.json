@@ -1,0 +1,20 @@
+{
+  "plugins": ["typescript"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "typescript/no-discarded-contract-value": [
+      "error",
+      {
+        "contractTypes": [
+          {
+            "from": "package",
+            "package": "@acme/contracts",
+            "name": "UsecaseResult"
+          }
+        ]
+      }
+    ]
+  }
+}
