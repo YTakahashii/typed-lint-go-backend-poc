@@ -27,6 +27,20 @@ The rule options mirror the Rslint PoC:
 
 The same six fixtures are used to verify that direct, file-origin, and package-origin discarded values report exactly once, while the fixed cases and the `@other/contracts` package-origin negative case stay clean.
 
+The Oxc patch changes these main upstream files:
+
+- `crates/oxc_linter/src/rules/typescript/no_discarded_contract_value.rs`: declares the Oxlint rule metadata, default options, JSON config schema, and `(tsgolint)` backend marker.
+- `crates/oxc_linter/src/rules.rs`: exposes the new TypeScript rule module.
+- `crates/oxc_linter/src/generated/rules_enum.rs`: wires the rule into Oxlint's generated rule enum, names, categories, docs metadata, and config handling.
+- `crates/oxc_linter/src/generated/rule_runner_impls.rs`: adds rule runner metadata for the registered rule.
+
+The tsgolint patch changes these main upstream files:
+
+- `cmd/tsgolint/main.go`: registers `no-discarded-contract-value` in tsgolint's rule list.
+- `internal/rules/no_discarded_contract_value/options.go`: defines the rule options accepted from Oxlint config.
+- `internal/rules/no_discarded_contract_value/no_discarded_contract_value.go`: implements the type-aware analysis, including expression statement handling, awaited calls, direct-name matching, file-origin / package-origin matching, and import-alias fallback checks.
+- `go.work.sum`: records the dependency checksum updates needed by the patched tsgolint workspace.
+
 ## Commands
 
 ```bash

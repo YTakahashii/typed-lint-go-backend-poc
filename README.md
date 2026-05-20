@@ -2,8 +2,6 @@
 
 PoC repository for implementing a type-aware lint rule in Go-backed lint engines.
 
-The PoC focuses only on `no-discarded-contract-value`. It intentionally does not include the React/TanStack Router prefetch PoC from the original working tree.
-
 ## Rslint Baseline
 
 `tools/rslint` is a submodule of `https://github.com/web-infra-dev/rslint.git`.
@@ -35,6 +33,18 @@ Baseline:
 - Commit subject: `chore: add dprint to pnpm allowBuilds (#968)`
 
 The Oxlint PoC keeps Oxc and tsgolint changes as patches in `pocs/oxlint/patches/`. The patched `oxlint` CLI calls the patched `tsgolint` binary through `OXLINT_TSGOLINT_PATH`.
+
+## Implementation Steps
+
+The PoC was assembled in this order:
+
+1. Initialize this repository with the shared fixture project under `examples/contract-value`.
+2. Add upstream lint engines as submodules and pin them to the baseline commits listed above.
+3. Port the Rslint rule as a patch that registers `no-discarded-contract-value` and implements the type-aware check in Go.
+4. Add Rslint configs and scripts that apply the patch, build the local binary, run individual fixtures, and verify the expected diagnostic counts.
+5. Port the Oxlint PoC as two patches: an Oxc shim for CLI/config registration and a tsgolint rule implementation for the type-aware analysis.
+6. Add Oxlint configs and scripts that build patched `tsgolint` and `oxlint`, pass `OXLINT_TSGOLINT_PATH`, and verify the same fixture matrix.
+7. Record the actual check output and demo error output in the PoC README files.
 
 ## Setup
 

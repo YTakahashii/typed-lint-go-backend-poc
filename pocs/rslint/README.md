@@ -15,6 +15,13 @@ Contract value detection is configurable in two ways:
 
 The fixture declarations under `@acme/contracts` and `@other/contracts` are included only to make package-origin matching self-contained. `@acme/contracts` is the positive package-origin case, while `@other/contracts` verifies that same-name types from a different package are not reported.
 
+The patch changes these main upstream files:
+
+- `internal/config/config.go`: registers `no-discarded-contract-value` in the core rule registry.
+- `internal/rules/no_discarded_contract_value/no_discarded_contract_value.go`: implements the rule body, including expression statement handling, awaited calls, type-name matching, and file-origin / package-origin matching.
+- `internal/rules/no_discarded_contract_value/no_discarded_contract_value_test.go`: adds direct, file-origin, and package-origin test cases.
+- `internal/plugins/typescript/rules/fixtures/...`: adds local file fixtures and `node_modules/@acme/contracts` / `@other/contracts` package fixtures for origin matching.
+
 ## Commands
 
 ```bash

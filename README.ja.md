@@ -2,8 +2,6 @@
 
 Go バックエンドを使う type-aware lint engine に、型情報を使った lint rule を実装するための PoC リポジトリです。
 
-この PoC は `no-discarded-contract-value` だけに対象を絞っています。元の作業ツリーにあった React / TanStack Router / prefetch 題材は含めていません。
-
 ## Rslint PoC
 
 `tools/rslint` は `https://github.com/web-infra-dev/rslint.git` の submodule です。
@@ -43,6 +41,18 @@ Oxlint PoC は Oxc と tsgolint の 2 つの patch で構成されています�
 これにより、デモでは実際の Oxlint CLI interface と default formatter 出力を見せつつ、custom type-aware logic は tsgolint 側に置く構成になっています。
 
 詳細は `pocs/oxlint/README.md` を参照してください。
+
+## 実装手順
+
+この PoC は次の順序で組み立てています。
+
+1. このリポジトリを初期化し、共通の fixture project を `examples/contract-value` に配置する。
+2. upstream の lint engine を submodule として追加し、上記の baseline commit に固定する。
+3. Rslint rule を patch として移植し、`no-discarded-contract-value` の registry 登録と Go 実装の type-aware check を追加する。
+4. Rslint 用の config と scripts を追加し、patch 適用、local binary build、fixture 実行、期待 diagnostic 数の検証をできるようにする。
+5. Oxlint PoC を 2 つの patch として移植する。Oxc 側は CLI/config 登録用 shim、tsgolint 側は type-aware analysis の rule 実装を担当する。
+6. Oxlint 用の config と scripts を追加し、patched `tsgolint` と `oxlint` を build して、`OXLINT_TSGOLINT_PATH` 経由で同じ fixture matrix を検証できるようにする。
+7. 各 PoC README に、実際の check output と demo error output を記録する。
 
 ## Setup
 
