@@ -2,6 +2,7 @@
   "name": "typed-lint-go-backend-poc",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "rslint:poc:patches": "bash ./pocs/rslint/scripts/apply-patches.sh",
