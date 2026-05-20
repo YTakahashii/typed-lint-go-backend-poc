@@ -12,6 +12,21 @@ Baseline:
 - Oxc/Oxlint: `oxlint_v1.66.0` at `557020642e27b948e46f73754b82bee452a82f32`
 - tsgolint: `v0.23.0` at `0e575fae8407227601f66c1d8d8927a535aea58b`
 
+## Patched Implementation
+
+The Oxc patch is a CLI-facing shim. It registers `typescript/no-discarded-contract-value` in Oxlint's generated rule enum, rule runner wiring, and config schema so the rule can be enabled from a normal Oxlint config and displayed by the real Oxlint CLI.
+
+The tsgolint patch contains the actual type-aware rule. It adds `no-discarded-contract-value` to `cmd/tsgolint`'s rule list and implements the same discarded-contract-value check as the Rslint PoC: expression statements are inspected, call or awaited-call results are type-checked, and contract-like return values are reported when they are ignored.
+
+At runtime the patched Oxlint binary sees this as a `(tsgolint)` rule and delegates type-aware execution to the patched tsgolint binary through `OXLINT_TSGOLINT_PATH`. The PoC therefore demonstrates the normal Oxlint CLI surface while keeping the custom type-aware logic in tsgolint.
+
+The rule options mirror the Rslint PoC:
+
+- `contractTypeNames` matches returned types by symbol name for direct-name checks.
+- `contractTypes` matches returned types by file origin or package origin.
+
+The same six fixtures are used to verify that direct, file-origin, and package-origin discarded values report exactly once, while the fixed cases and the `@other/contracts` package-origin negative case stay clean.
+
 ## Commands
 
 ```bash

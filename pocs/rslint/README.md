@@ -2,13 +2,26 @@
 
 This PoC applies `pocs/rslint/patches/0001-no-discarded-contract-value.patch` to the Rslint submodule and builds a local binary.
 
+## Patched Implementation
+
+The patch adds `no-discarded-contract-value` as a core Rslint rule and registers it in the upstream rule registry. The rule is implemented in Go and requires TypeScript type information.
+
+The rule visits expression statements and reports when a call expression, or an awaited call expression, produces a contract-like return value that is not assigned, returned, passed onward, or otherwise consumed. `void` wrappers and parentheses are unwrapped before checking the expression.
+
+Contract value detection is configurable in two ways:
+
+- `contractTypeNames` matches returned types by symbol name. This is the direct-name path used for names such as `UsecaseResult`, `Result`, and `Observable`.
+- `contractTypes` matches returned types by TypeScript-ESLint style type/value specifiers, including file-origin and package-origin checks.
+
+The fixture declarations under `@acme/contracts` and `@other/contracts` are included only to make package-origin matching self-contained. `@acme/contracts` is the positive package-origin case, while `@other/contracts` verifies that same-name types from a different package are not reported.
+
+## Commands
+
 ```bash
 pnpm run rslint:poc:patches
 pnpm run rslint:poc:build
 pnpm run rslint:poc:check
 ```
-
-`contractTypeNames` checks a type by symbol name. `contractTypes` checks a type by TypeScript-ESLint style type/value specifiers, including file and package origin.
 
 ## Result
 
